@@ -287,7 +287,7 @@ details{margin-top:6px}summary{cursor:pointer;color:var(--ink2)}
   </main>
 
   <section class="changes" lang="vi" aria-labelledby="h-ch"><h2 id="h-ch">Những thay đổi so với dashboard gốc</h2><div class="scroll"><table><thead><tr><th></th><th>Hình</th><th>Hạn chế nhóm nêu</th><th>Thay đổi trên dashboard này</th></tr></thead><tbody id="chRows"></tbody></table></div></section>
-  <p class="credit">Redesign for coursework, based on the GTA Power sample dashboard by Stas Kashepava (Dundas Data Visualization). Location names, current and expected output, and days since inspection follow Figure 9.3. All other values, including time series, targets and alert limits, are simulated.</p>
+  <p class="credit">Redesign for coursework, based on the GTA Power sample dashboard by Stas Kashepava (Dundas Data Visualization). Location names, current and expected output, and days since inspection follow Figure 9.3. All other values, including time series and targets, are simulated.</p>
 </div>
 <div id="tip" hidden></div>
 <p id="status" role="status" class="sr"></p>
@@ -381,12 +381,12 @@ for(const L of LOCS){L.trend=[];
     if(n<6)p.ok=false;else{p.a/=n;p.e/=n;p.r=p.a/p.e}L.trend.push(p)}}
 
 const KPIS=[
- ['TOTAL CAPACITY','MW',[10872,10905,11060,11210,11130,11085,11080,11118,11122,11065,10980,10942,10936,10858],11000,['below',10600]],
- ['SPINNING RESERVE','MW',[704,722,691,678,694,692,734,768,806,834,798,803,791,758],750,['below',650]],
- ['WATER PRODUCTION','MIGD',[347,349,345,342,348,358,364,369,377,389,403,398,393,394],400,['below',330]],
- ['TOTAL LOAD','MW',[6820,6745,6750,6610,6655,6560,6540,6610,6590,6575,6985,6860,6580,6646],6700,['above',7200]],
- ['STANDBY RESERVE','MW',[1742,1801,1874,1862,1880,1858,1829,1836,1868,1886,1878,1881,1884,1847],1850,['below',1700]],
- ['WATER EXPORT','MIGD',[409,404,399,395,398,390,381,374,370,375,380,384,372,356],380,['below',360]]];
+ ['TOTAL CAPACITY','MW',[10872,10905,11060,11210,11130,11085,11080,11118,11122,11065,10980,10942,10936,10858],11000],
+ ['SPINNING RESERVE','MW',[704,722,691,678,694,692,734,768,806,834,798,803,791,758],750],
+ ['WATER PRODUCTION','MIGD',[347,349,345,342,348,358,364,369,377,389,403,398,393,394],400],
+ ['TOTAL LOAD','MW',[6820,6745,6750,6610,6655,6560,6540,6610,6590,6575,6985,6860,6580,6646],6700],
+ ['STANDBY RESERVE','MW',[1742,1801,1874,1862,1880,1858,1829,1836,1868,1886,1878,1881,1884,1847],1850],
+ ['WATER EXPORT','MIGD',[409,404,399,395,398,390,381,374,370,375,380,384,372,356],380]];
 
 /* ---------- tooltip ---------- */
 const tip=$('tip');
@@ -406,7 +406,6 @@ function readable(svg,n,xOf,draw){let i=n-1;const go=(k,x,y)=>{i=clamp(k,0,n-1);
 const sw=(kind,c,w=22)=>{const s=sv('svg',{width:w,height:12,'aria-hidden':'true'});
   if(kind==='line')s.append(sv('line',{x1:0,x2:w,y1:6,y2:6,stroke:c,'stroke-width':2}));
   if(kind==='dash')s.append(sv('line',{x1:0,x2:w,y1:6,y2:6,stroke:c,'stroke-width':1.8,'stroke-dasharray':'6 3'}));
-  if(kind==='dots')s.append(sv('line',{x1:1,x2:w,y1:6,y2:6,stroke:c,'stroke-width':2.4,'stroke-dasharray':'0.1 4.5','stroke-linecap':'round'}));
   if(kind==='dot')s.append(sv('circle',{cx:6,cy:6,r:4.5,fill:c}));
   if(kind==='ring')s.append(sv('circle',{cx:6,cy:6,r:3.8,fill:'#fff',stroke:c,'stroke-width':1.8}));
   if(kind==='box')s.append(sv('rect',{x:0,y:1,width:w,height:10,fill:c}));
@@ -414,7 +413,7 @@ const sw=(kind,c,w=22)=>{const s=sv('svg',{width:w,height:12,'aria-hidden':'true
   if(kind==='dia')s.append(sv('path',{d:'M6 1 11 6 6 11 1 6z',fill:c,stroke:css('navy'),'stroke-width':1.4}));
   return s};
 const item=(mark,text)=>el('span',{},mark,text);
-$('kpiKey').append(item(sw('line',css('trend')),'Trend (linear)'),item(sw('dash',css('target')),'Target'),item(sw('dots',css('crit')),'Alert limit'),item(sw('dot',css('now'),12),'Latest'));
+$('kpiKey').append(item(sw('line',css('trend')),'Trend (linear)'),item(sw('dash',css('target')),'Target'),item(sw('dot',css('now'),12),'Latest'));
 const LOW=()=>sw('dot',css('short'),12);
 $('locKey').append(item(sw('box',css('actual'),18),'Actual'),item(sw('tick','#15181c',6),'Expected = 100%'),item(LOW(),'Below 90% of expected'),item(sw('box',css('short'),18),'Shortfall'),item(sw('box',css('actual'),18),'Surplus'),item(icon('i-soon',14),'Inspection due soon: 10–15 days'),item(icon('i-over',14),'Overdue: more than 15 days'));
 
@@ -422,16 +421,15 @@ $('locKey').append(item(sw('box',css('actual'),18),'Actual'),item(sw('tick','#15
 for(let q=0;q<4;q++){const g=sv('g',{transform:`rotate(${q*90})`});g.append(sv('path',{d:'M0 0V-25L14-14z',fill:'#2a4a6d'}),sv('path',{d:'M0-25H12L7-19.5z',fill:'#7b8086'}),sv('path',{d:'M0 0 14-14V-4z',fill:'#8d9297'}));$('mark').append(g)}
 
 /* ---------- KPI cards ---------- */
-for(const[name,unit,s,target,[side,limit]]of KPIS){
-  const W=200,H=92,x0=34,x1=W-7,n=s.length,cur=s[n-1],prev=s[n-2],bad=side==='below'?cur<limit:cur>limit;
-  const lo0=Math.min(...s,target,limit),hi0=Math.max(...s,target,limit),pad=(hi0-lo0)*.08,lo=lo0-pad,hi=hi0+pad;
+for(const[name,unit,s,target]of KPIS){
+  const W=200,H=92,x0=34,x1=W-7,n=s.length,cur=s[n-1],prev=s[n-2];
+  const lo0=Math.min(...s,target),hi0=Math.max(...s,target),pad=(hi0-lo0)*.08,lo=lo0-pad,hi=hi0+pad;
   const X=i=>x0+(x1-x0)*i/(n-1),Y=v=>H-(v-lo)/(hi-lo)*(H-6);
   const mx=(n-1)/2,my=s.reduce((a,b)=>a+b)/n,k=s.reduce((a,v,i)=>a+(i-mx)*(v-my),0)/s.reduce((a,_,i)=>a+(i-mx)**2,0),fit=i=>my+k*(i-mx);
-  const g=sv('svg',{viewBox:`0 0 ${W} ${H+18}`,width:'100%',tabindex:0,role:'img','aria-label':`${name}, last 14 days. Latest ${int(cur)} ${unit}, target ${int(target)}, alert limit ${side} ${int(limit)}.`});
+  const g=sv('svg',{viewBox:`0 0 ${W} ${H+18}`,width:'100%',tabindex:0,role:'img','aria-label':`${name}, last 14 days. Latest ${int(cur)} ${unit}, target ${int(target)}.`});
   for(const v of ticks(lo,hi,2))g.append(sv('line',{x1:x0,x2:x1,y1:Y(v),y2:Y(v),stroke:css('rule')}),sv('text',{x:x0-5,y:Y(v)+4,'text-anchor':'end',style:'font-size:11px'},axis(v)));
   g.append(sv('path',{d:path(s.map((v,i)=>[X(i),Y(v)]))+`L${x1} ${H}L${x0} ${H}Z`,fill:css('wash')}),
     sv('line',{x1:x0,x2:x1,y1:Y(target),y2:Y(target),stroke:css('target'),'stroke-width':1.5,'stroke-dasharray':'6 4'}),
-    sv('line',{x1:x0,x2:x1,y1:Y(limit),y2:Y(limit),stroke:css('crit'),'stroke-width':2,'stroke-dasharray':'0.1 4.5','stroke-linecap':'round'}),
     sv('line',{x1:x0,x2:x1,y1:Y(fit(0)),y2:Y(fit(n-1)),stroke:css('trend'),'stroke-width':2}),
     sv('circle',{cx:X(n-1),cy:Y(cur),r:5.5,fill:css('now'),stroke:'#fff','stroke-width':2}),
     sv('text',{x:x0,y:H+15},dDay(TODAY-13*24)),sv('text',{x:W,y:H+15,'text-anchor':'end'},'26 Dec, 14:00'));
@@ -439,10 +437,9 @@ for(const[name,unit,s,target,[side,limit]]of KPIS){
   readable(g,n,X,(i,x,y)=>{for(const m of[cross,pt])m.setAttribute('visibility',i<0?'hidden':'visible');if(i<0)return;
     cross.setAttribute('x1',X(i));cross.setAttribute('x2',X(i));pt.setAttribute('cx',X(i));pt.setAttribute('cy',Y(s[i]));
     show(x,y,dFull(TODAY-(n-1-i)*24),[['Value',`${int(s[i])} ${unit}`],['Trend',`${int(fit(i))} ${unit}`],['Target',`${int(target)} ${unit}`],['Gap to target',`${sgn(s[i]-target)} (${sgn((s[i]/target-1)*100,1)}%)`]],`14-day min ${int(Math.min(...s))}, max ${int(Math.max(...s))} ${unit}`)});
-  const d=cur-prev,st=el('span',{class:bad?'flag':''});
-  if(bad)st.append(icon('i-over',14),`${side==='below'?'Below':'Above'} limit of ${int(limit)}`);else st.append(`Alert ${side} ${int(limit)}`);
+  const d=cur-prev;
   $('kpis').append(el('div',{class:'kpi'},el('div',{class:'cap'},name),g,el('div',{class:'val'},`${int(cur)} ${unit}`),
-    el('div',{class:'sub'},el('span',{},el('b',{},`${d>0?'▲':'▼'} ${sgn(d/prev*100,1)}%`),' vs. yesterday'),el('span',{},`Target ${int(target)} (${sgn(cur-target)})`),st)))}
+    el('div',{class:'sub'},el('span',{},el('b',{},`${d>0?'▲':'▼'} ${sgn(d/prev*100,1)}%`),' vs. yesterday'),el('span',{},`Target ${int(target)} (${sgn(cur-target)})`))))}
 
 /* ---------- local metrics and data feed ---------- */
 const GA=[{name:'NG TOTAL FLOW',unit:'10³ m³/h',v:1240,t:2000,why:'Target: planned flow'},{name:'GD HEAT RATE',unit:'kcal/kWh',v:1560,t:2000,why:'Target: upper limit, lower is better'}];
@@ -622,7 +619,7 @@ let lastW=0;const ro=new ResizeObserver(()=>{const w=$('plot').parentElement.cli
 
 /* ---------- team notes ---------- */
 const NOTES=[
- ['9.1, 9.5','Thiếu trục thời gian, thang giá trị, ngưỡng mục tiêu và mức thay đổi. Chấm cam dễ bị hiểu là cảnh báo.','Có mốc đầu và cuối kỳ, thang giá trị, Δ% so với hôm qua, đường Target, ngưỡng cảnh báo và giờ cập nhật. Chấm hiện tại đổi sang xanh dương để cam/đỏ chỉ dùng cho cảnh báo.'],
+ ['9.1, 9.5','Thiếu trục thời gian, thang giá trị, ngưỡng mục tiêu và mức thay đổi. Chấm cam dễ bị hiểu là cảnh báo.','Có mốc đầu và cuối kỳ, thang giá trị, Δ% so với hôm qua, đường Target và giờ cập nhật. Chấm hiện tại đổi sang xanh dương để cam/đỏ chỉ dùng cho cảnh báo.'],
  ['9.2','Hai cột không có nhãn số đo và đơn vị, phải gióng mắt sang trục.','Ghi số đo trên đỉnh cột, đơn vị ở đầu cột, Gap tuyệt đối và phần trăm so với Target, kèm ý nghĩa của Target.'],
  ['9.2','Nguồn dữ liệu đang tắt nhưng không biết số đo còn mới hay đã cũ.','Trạng thái đặt ngay dưới tiêu đề, kèm giờ đo gần nhất và tuổi dữ liệu. Tắt nguồn quá 60 giây thì báo dữ liệu cũ.'],
  ['9.3, 9.7','Tỷ lệ % che mất quy mô: 144 Howard Cavasos đạt 92% nhưng hụt 59.293 kW, 1833 Highway 4 đạt 86% chỉ hụt 543 kW.','Thêm cột Gap (kW) có thanh lệch quanh 0. Sắp xếp theo %, theo kW hụt, theo ngày kiểm tra hoặc theo tiêu đề cột.'],

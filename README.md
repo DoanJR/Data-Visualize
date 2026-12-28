@@ -21,5 +21,5 @@ Dashboard dựng lại thiết kế gốc của tác giả và thêm các cải 
 - Thiết kế gốc: Stas Kashepava, Dundas Data Visualization.
 - Tên địa điểm, công suất hiện tại, công suất kỳ vọng và số ngày từ lần kiểm tra lấy theo Hình 9.3. Giá trị hiện tại của 6 KPI lấy theo Hình 9.1.
 - Nhiệt độ, độ ẩm và Target của NG Total Flow, GD Heat Rate lấy theo hình gốc của tác giả.
-- Mọi số liệu khác, gồm chuỗi thời gian, Target và ngưỡng cảnh báo của KPI, là mô phỏng.
+- Mọi số liệu khác, gồm chuỗi thời gian, Target của KPI, là mô phỏng.
 - Toàn bộ bảng số có trong `Du_lieu_dashboard_GTA_Power.xlsx`. Trang **Ghi_chu** giải thích từng trang và nguồn từng cột.
